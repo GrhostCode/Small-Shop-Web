@@ -56,6 +56,21 @@ export default {
       console.error("gateway error", err && err.stack ? err.stack : err);
       return apiError(500, "api_error", "Internal gateway error.", request);
     }
+    // Example sites and the favicon stay on this Worker's static assets.
+    if (url.pathname.startsWith("/ejemplos/") || url.pathname === "/ejemplos" || url.pathname === "/favicon.svg") {
+      return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
+    }
+    // Everything else is the managed service, served by the builder Worker
+    // ("smallshopweb") through a same-account Service Binding (cutover 2026-12-01).
+    // No routes on the smallshopweb.com zone are involved. If the binding fails,
+    // fall back to the previous static site so the domain never goes dark.
+    if (env.MANAGED) {
+      try {
+        return await env.MANAGED.fetch(request);
+      } catch (err) {
+        console.error("managed forward failed", err && err.stack ? err.stack : err);
+      }
+    }
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
   },
 };

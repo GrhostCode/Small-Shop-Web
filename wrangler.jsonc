@@ -8,6 +8,11 @@
   "d1_databases": [{ "binding": "DB", "database_name": "small-shop-web-ai", "database_id": "14ff717b-bf33-400d-9445-0e4cbe654ef0" }],
   "assets": {
     "directory": "./",
-    "binding": "ASSETS"
-  }
+    "binding": "ASSETS",
+    // The Worker decides first: gateway, examples, then the managed service.
+    "run_worker_first": true
+  },
+  // Managed service (builder Worker) behind smallshopweb.com, cutover 2026-12-01.
+  // Rollback: redeploy the previous version (24557c40-8b0b-4317-8d1c-ae2d2180d3c4).
+  "services": [{ "binding": "MANAGED", "service": "smallshopweb" }]
 }
